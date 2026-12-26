@@ -1,0 +1,17 @@
+# 个人运行配置与日志（不要提交）
+bridge/global_hotkeys.json
+bridge/bridge.log
+bridge/bridge.log.old
+bridge/*.tmp
+
+# 系统与编辑器文件
+Thumbs.db
+Desktop.ini
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/
+
+# 打包产物（通过 GitHub Releases 发布）
+*.zip

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>B站精简快捷键</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="app">
+    <header class="hero">
+      <div class="brand">
+        <img class="logo" src="icons/icon48.png" alt="">
+        <div class="brand-text">
+          <h1>B站精简快捷键</h1>
+          <p>全局热键 · 任意应用控制 B 站</p>
+        </div>
+      </div>
+      <label class="switch" title="启用或暂停全部快捷键">
+        <input type="checkbox" id="enabledToggle" aria-label="启用快捷键">
+        <span class="slider"></span>
+      </label>
+    </header>
+
+    <section class="status-card" id="statusCard" data-status="idle">
+      <span class="status-dot" aria-hidden="true"></span>
+      <div class="status-text">
+        <strong id="statusTitle">正在检测当前标签页…</strong>
+        <span id="statusDetail">请稍候</span>
+      </div>
+    </section>
+
+    <section class="status-card bridge-card" id="bridgeCard" data-status="idle">
+      <span class="status-dot" aria-hidden="true"></span>
+      <div class="status-text">
+        <strong id="bridgeTitle">全局热键：正在检测…</strong>
+        <span id="bridgeDetail">请稍候</span>
+      </div>
+    </section>
+
+    <section class="panel" id="hotkeyPanel">
+      <div class="panel-head">
+        <h2>全局热键</h2>
+        <span class="badge">点击右侧即可修改</span>
+      </div>
+      <div class="shortcut-head" aria-hidden="true">
+        <span>功能</span>
+        <span>当前热键（任意应用）</span>
+      </div>
+      <div id="shortcutList" class="shortcut-list" aria-label="全局热键列表"></div>
+      <div class="hotkey-actions">
+        <button type="button" class="reset-btn" id="resetHotkeys">恢复默认</button>
+        <span id="hotkeyFeedback" class="hotkey-feedback" role="status" aria-live="polite"></span>
+      </div>
+      <p class="panel-note">点击右侧热键后，直接按新的键盘组合（如 <code>Ctrl+Alt+P</code>）或鼠标侧键即可修改，立即生效并保存；按 <code>Esc</code> 取消。普通按键需搭配 Ctrl / Alt / Shift / Win，<code>F1</code>–<code>F24</code> 可单按。<br>桥接程序已配置为登录 Windows 后隐藏自启；也可运行 <code>bridge\start_global_hotkeys.bat</code> 手动启动。焦点在 B 站网页、画中画小窗或已打开 B 站客户端时自动忽略。</p>
+    </section>
+
+    <section class="panel log-panel" id="logPanel">
+      <div class="panel-head log-panel-head">
+        <div class="log-title">
+          <h2>运行日志</h2>
+          <span class="badge">桥接 + 扩展</span>
+        </div>
+        <button type="button" class="link-btn" id="toggleLogs" aria-expanded="false" aria-controls="logBody">查看日志</button>
+      </div>
+      <div id="logBody" class="log-body" hidden>
+        <div class="log-toolbar">
+          <span id="logMeta" class="log-meta">正在加载…</span>
+          <div class="log-buttons">
+            <button type="button" class="mini-btn" id="refreshLogs">刷新</button>
+            <button type="button" class="mini-btn" id="copyLogs">复制</button>
+          </div>
+        </div>
+        <div id="logList" class="log-list" role="log" aria-label="运行日志" aria-live="off"></div>
+        <p class="panel-note">显示桥接程序与扩展最近的操作记录，仅保存在本机，不会上传。若桥接一直未连接，启动错误会记录在同目录的 <code>bridge\bridge.log</code>。</p>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>B站精简快捷键 v<span id="versionText">2.8.0</span></span>
+      <span>不收集任何数据</span>
+    </footer>
+  </div>
+  <script src="shared-v280.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+{
+  "manifest_version": 3,
+  "name": "B站精简快捷键",
+  "version": "2.8.0",
+  "description": "用鼠标侧键 1/2 和 ＋ / - 在任意应用里控制 B 站视频：播放暂停、弹幕、后退/前进 5 秒；可在扩展弹窗中直接录制修改热键，并查看桥接与扩展运行日志；支持登录后隐藏自启，页面内直接用 B 站原生快捷键；未检测到 B 站网页端运行、焦点在 B 站网页 / 画中画小窗或客户端时自动放行。",
+  "permissions": ["storage", "alarms"],
+  "host_permissions": ["*://*.bilibili.com/*"],
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "B站精简快捷键",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background-v280.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://*.bilibili.com/*"],
+      "js": ["shared-v280.js", "content-v280.js"],
+      "run_at": "document_start",
+      "all_frames": false
+    }
+  ]
+}

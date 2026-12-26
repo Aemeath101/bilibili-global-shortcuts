@@ -1,0 +1,8 @@
+{
+  "hotkeys": {
+    "MouseX1": "togglePlay",
+    "MouseX2": "toggleDanmaku",
+    "-": "seekBack",
+    "+": "seekForward"
+  }
+}

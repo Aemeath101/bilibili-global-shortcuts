@@ -2,12 +2,12 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-版本：**2.8.0**  
+版本：**1.0**  
 适用：Microsoft Edge（Windows），B 站普通视频 / 番剧 / 课程 / 播放列表页面。
 
 一个轻量的 Edge 扩展 + 本机 PowerShell/C# 桥接程序：**在任意应用里通过全局热键 / 鼠标侧键控制 B 站视频**。
 
-只保留 4 个全局热键：**播放 / 暂停、弹幕开关、后退 5 秒、前进 5 秒**；可以在扩展弹窗里点击录制修改热键，立即生效并保存；桥接支持**登录 Windows 后隐藏自启**，弹窗内置**运行日志**。
+只保留 4 个全局热键：**播放 / 暂停、弹幕开关、后退 5 秒、前进 5 秒**；可以在扩展弹窗里点击录制修改热键，立即生效并保存；桥接支持**登录 Windows 后隐藏自启**（可选管理员权限自启，适配管理员权限的全屏游戏），弹窗内置**运行日志**。
 
 > **以下情况全局热键会自动忽略**（不执行动作，并把按键 / 鼠标侧键原样放行给当前前台窗口）：
 > 1. **未检测到可操作的 B 站视频网页**（Edge 未打开、没有打开 B 站视频页、B 站页面里还没有可用视频，或扩展总开关关闭）；
@@ -27,7 +27,8 @@
 - **按需接管**：仅当扩展检测到至少一个可操作的 B 站视频页时才拦截热键；浏览器未打开、没有 B 站视频页或总开关关闭时全部放行，不影响鼠标侧键和 `＋` / `-` 的正常用途。
 - **鼠标侧键与键盘热键**：默认鼠标侧键 1 / 2 控制播放与弹幕，`-` 后退 5 秒、`＋` 前进 5 秒。
 - **弹窗内改键**：点击热键按钮后直接按新按键；冲突或系统占用会提示并自动回滚，`恢复默认` 一键重置。
-- **后台隐藏自启**：通过启动文件夹快捷方式调用 `wscript.exe` 启动隐藏的 PowerShell 桥接，不显示控制台窗口。
+- **后台隐藏自启**：通过登录计划任务或启动文件夹快捷方式调用 `wscript.exe` 启动隐藏的 PowerShell 桥接，不显示控制台窗口。
+- **可选管理员权限自启**：双击 `bridge\install_elevated_autostart.bat` 即可创建最高权限的登录计划任务，解决游戏以管理员权限运行导致的全局热键失效；`bridge\uninstall_elevated_autostart.bat` 一键取消。
 - **运行日志**：弹窗底部「运行日志」实时显示桥接与扩展两侧记录，支持刷新和复制，方便排查热键失效原因。
 - **画中画支持**：支持浏览器原生 Picture-in-Picture 与 B 站新版网页画中画（Document PiP）。
 - **隐私友好**：所有通信只在本机 `ws://127.0.0.1:52687`，不联网上传，不收集任何数据。
@@ -91,6 +92,16 @@ git clone https://github.com/<your-name>/bilibili-global-shortcuts.git
 
 ### 4. 设置登录后隐藏自启（可选）
 
+#### 方式 A：管理员权限自启（推荐，适配管理员权限的全屏游戏）
+
+1. 双击 `bridge\install_elevated_autostart.bat`，在 UAC 弹窗中点击「是」。
+2. 脚本会创建登录计划任务 `BilibiliLiteShortcutsBridge`，以最高权限隐藏启动 `start_hidden.vbs`，并自动移除指向本项目的旧启动文件夹快捷方式；如果桥接正在运行，会立即以管理员权限重启。
+3. 取消时双击 `bridge\uninstall_elevated_autostart.bat`（同样需要管理员确认），会删除计划任务并停止正在运行的桥接。
+
+> 典型场景：在普通应用中热键正常，但切到全屏游戏后所有热键都无反应。这通常是游戏以管理员权限运行、独占全屏或反作弊拦截全局钩子导致；启用管理员自启后，普通窗口/无边框游戏通常即可正常触发，独占全屏仍建议改为「无边框窗口 / 窗口化全屏」。
+
+#### 方式 B：普通权限启动文件夹自启
+
 1. 按 `Win + R`，输入 `shell:startup` 回车，打开当前用户的启动文件夹。
 2. 新建快捷方式，目标填写（路径换成你的实际项目目录）：
 
@@ -100,6 +111,8 @@ git clone https://github.com/<your-name>/bilibili-global-shortcuts.git
 
 3. 命名为 `B站精简快捷键桥接`，双击一次即可立即隐藏启动；之后每次登录 Windows 会自动在后台运行。
 
+> 两种自启方式不要同时使用：安装管理员自启脚本时会自动清理旧的启动文件夹快捷方式。
+
 ### 5. 停止 / 管理桥接
 
 | 用途 | 操作 |
@@ -107,10 +120,12 @@ git clone https://github.com/<your-name>/bilibili-global-shortcuts.git
 | 隐藏启动（无窗口） | 双击 `bridge\start_hidden.vbs` |
 | 带调试窗口启动 | 双击 `bridge\start_global_hotkeys.bat`（关闭窗口即停止） |
 | 停止后台隐藏运行的桥接 | 双击 `bridge\stop_global_hotkeys.bat` |
-| 取消登录自启 | `Win + R` 输入 `shell:startup`，删除 `B站精简快捷键桥接.lnk` |
+| 安装管理员权限登录自启 | 双击 `bridge\install_elevated_autostart.bat`（需管理员确认） |
+| 取消管理员权限登录自启 | 双击 `bridge\uninstall_elevated_autostart.bat`（会删除计划任务并停止桥接） |
+| 取消普通登录自启 | `Win + R` 输入 `shell:startup`，删除 `B站精简快捷键桥接.lnk` |
 
 - 不要同时运行两份桥接：如果后台已在运行，再启动 `start_global_hotkeys.bat` 会提示端口 `52687` 被占用；先运行 `stop_global_hotkeys.bat`。
-- `stop_global_hotkeys.bat` 只结束命令行中包含当前目录 `global_hotkeys.ps1` 的 PowerShell 进程，不影响其他 PowerShell 程序。
+- `stop_global_hotkeys.bat` 只结束命令行中包含当前目录 `global_hotkeys.ps1` 的 PowerShell 进程，不影响其他 PowerShell 程序；如果桥接以管理员权限运行，请用管理员身份运行它，或使用 `uninstall_elevated_autostart.bat` 取消管理员自启。
 - 桥接只监听本机 `127.0.0.1:52687`，并且只接受来自 Edge 扩展的连接。
 - 启动错误（端口被占用、配置 JSON 格式错误、编译失败等）会写入 `bridge\bridge.log`。
 
@@ -201,7 +216,9 @@ git clone https://github.com/<your-name>/bilibili-global-shortcuts.git
 
 **5. 登录后没有自动启动？**
 
-按 `Win + R` 输入 `shell:startup`，确认启动文件夹中有指向当前 `bridge\start_hidden.vbs` 的快捷方式；移动过项目目录后需重建快捷方式。可先双击 `start_hidden.vbs` 手动启动验证。
+- 管理员自启：打开「任务计划程序」，确认存在 `BilibiliLiteShortcutsBridge` 任务，状态正常；可在任务上右键「运行」测试。
+- 普通自启：按 `Win + R` 输入 `shell:startup`，确认启动文件夹中有指向当前 `bridge\start_hidden.vbs` 的快捷方式。
+- 移动过项目目录后需要重新双击 `bridge\install_elevated_autostart.bat` 或重建快捷方式；也可先双击 `start_hidden.vbs` 手动启动验证。
 
 **6. 日志显示“桥接未连接”或“桥接程序版本过旧”？**
 
@@ -212,6 +229,14 @@ git clone https://github.com/<your-name>/bilibili-global-shortcuts.git
 **7. B 站页面里按 `Space`、`←`、`→` 等键走哪套？**
 
 走 B 站原生快捷键，扩展不拦截页面按键。页面无响应时先点击视频画面让它获得焦点，或查看 B 站播放器自带的快捷键说明。
+
+**8. 其他应用里热键正常，一进全屏游戏所有热键都失效？**
+
+先检查游戏是否以管理员权限运行，或本身是独占全屏 / 反作弊游戏：
+
+- 双击 `bridge\install_elevated_autostart.bat` 启用管理员权限自启（最直接的解决方式）；
+- 或把游戏显示模式改成「无边框窗口 / 窗口化全屏」后重启游戏；
+- 如果管理员自启后日志仍完全没有按键记录，说明游戏反作弊屏蔽了全局钩子，只能使用无边框 / 窗口化模式。
 
 ---
 
@@ -227,9 +252,13 @@ bilibili-global-shortcuts/
 ├─ icons/                         # 16 / 32 / 48 / 128 图标
 ├─ bridge/
 │  ├─ start_global_hotkeys.bat    # 带调试窗口启动桥接
-│  ├─ start_hidden.vbs            # 隐藏启动桥接（登录自启快捷方式调用）
+│  ├─ start_hidden.vbs            # 隐藏启动桥接（登录自启调用）
 │  ├─ stop_global_hotkeys.bat     # 停止后台桥接
 │  ├─ stop_global_hotkeys.ps1     # 停止脚本实现
+│  ├─ install_elevated_autostart.bat   # 安装管理员权限登录自启
+│  ├─ install_elevated_autostart.ps1   # 管理员自启脚本实现
+│  ├─ uninstall_elevated_autostart.bat # 取消管理员权限登录自启
+│  ├─ uninstall_elevated_autostart.ps1 # 取消管理员自启脚本实现
 │  ├─ global_hotkeys.ps1          # 桥接服务（热键注册、钩子、仅在检测到 B 站视频网页时拦截、动态注册/注销普通组合键、热更新、持久化、日志）
 │  └─ global_hotkeys.example.json # 默认热键配置示例
 ├─ .gitignore
@@ -271,7 +300,7 @@ bilibili-global-shortcuts/
 本项目按“现状”（AS IS）提供，不附带任何明示或暗示的保证，包括但不限于适销性、特定用途适用性及不侵权保证。使用本项目（包括 Edge 扩展、PowerShell 桥接脚本和开机自启设置）所产生的风险由使用者自行承担。
 
 - 本项目会通过 Windows 键盘钩子或注册热键监听并可能拦截鼠标侧键与键盘按键，可能与游戏、其他软件或系统快捷键发生冲突。如出现异常，可关闭扩展总开关、停止桥接脚本或删除开机自启快捷方式。
-- 桥接脚本以当前用户权限运行，并仅在本机 `127.0.0.1` 提供本地通信。请勿将相关端口暴露到公网；使用前建议自行审阅源码，不要运行来源不明的修改版。
+- 桥接脚本默认以当前用户权限运行，也可通过 `install_elevated_autostart.bat` 选择以管理员权限运行；无论哪种方式都仅在本机 `127.0.0.1` 提供本地通信。请勿将相关端口暴露到公网；使用前建议自行审阅源码，不要运行来源不明的修改版。
 - 本项目与哔哩哔哩（Bilibili）、微软（Microsoft Edge）及其关联公司无任何关联、赞助或官方授权关系；相关名称仅用于说明兼容对象，商标归其权利人所有。
 - 使用本项目时应遵守所在地法律法规及相关平台服务条款。因使用或无法使用本项目造成的任何直接或间接损失（包括但不限于数据丢失、账号异常、设备故障或快捷键冲突），作者不承担任何责任。
 - 本免责声明不改变项目采用的 MIT License 条款；如与 MIT License 存在冲突，以 MIT License 为准。
